@@ -1,0 +1,11 @@
+services:
+  stegano-web:
+    build: .
+    ports:
+      - "8080:8080"
+    networks:
+      - reseau_ctf
+
+networks:
+  reseau_ctf:
+    driver: bridge
