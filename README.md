@@ -15,6 +15,9 @@ Dépôt regroupant des épreuves de type **Capture The Flag (CTF)** conçues, vu
 | 01 | `ctf01-sqli-login` | Injection SQL (contournement d'authentification) | `5000` (`http://localhost:5000`) | [@AzouC](https://github.com/AzouC) |
 | 02 | `ctf02` | Scripting réseau TCP (timeout strict de 2 s sur 10 questions) | `4000` (`nc localhost 4000`) | [@german-fryingpan](https://github.com/german-fryingpan) |
 | 03 | `ctf03-git-secret` | Fuite de secret dans l'historique Git (`git daemon`) | `9418` (`git://localhost:9418/intranet-cogip.git`) | [@AzouC](https://github.com/AzouC) |
+| 04 | `ctf04-hidden-tree` | Exploration système Linux, fichiers cachés et encodage Base64 | `2222` (`ssh bob@localhost -p 2222`) | [@AzouC](https://github.com/AzouC) |
+| 05 | `ctf05-stegano-lsb` | Stéganographie LSB (bits de poids faible dans une image PNG) | `8080` (`http://localhost:8080/paysage.png`) | [@AzouC](https://github.com/AzouC) |
+| 06 | `ctf06-stored-xss` | Vol de cookie administrateur par faille XSS stockée | `5000` & `9000` (`http://localhost:5000`) | [@AzouC](https://github.com/AzouC) |
 
 ---
 
@@ -22,7 +25,7 @@ Dépôt regroupant des épreuves de type **Capture The Flag (CTF)** conçues, vu
 
 ### Prérequis
 - **Docker** et **Docker Compose** (`docker compose` ou `docker-compose`)
-- **Outils clients** selon l'épreuve ciblée : navigateur web, `netcat` (`nc`) / `telnet`, `git`, `python3`
+- **Outils clients** selon l'épreuve ciblée : navigateur web, `curl`, `ssh`, `netcat` (`nc`) / `telnet`, `git`, `python3` (avec `Pillow` pour le CTF 05)
 
 ### Lancement d'une épreuve
 1. Se placer dans le répertoire de l'épreuve et démarrer les conteneurs en arrière-plan :
@@ -45,12 +48,18 @@ Dépôt regroupant des épreuves de type **Capture The Flag (CTF)** conçues, vu
   python3 solve.py [hote] [port]
   ```
 - **CTF 03 (`ctf03-git-secret`) :** Dépôt Git nu (*bare repository*) exposé en lecture seule sur le port `9418`. Une clé d'API a été commitée par erreur puis supprimée dans un commit ultérieur ; l'inspection de l'historique (`git log -p`) permet de la retrouver.
+- **CTF 04 (`ctf04-hidden-tree`) :** Conteneur Debian 12 exposant un serveur SSH (`bob` / `ctf_password`). Au démarrage, le script `build_tree.sh` génère une arborescence d'entreprise et dissimule le flag dans un dossier caché, un fichier caché et un encodage Base64.
+- **CTF 05 (`ctf05-stegano-lsb`) :** Serveur HTTP statique construit via un `Dockerfile` multi-étapes (*multi-stage*) afin de ne livrer que l'image finale `paysage.png` sans exposer les scripts de génération. Le flag est encodé bit par bit dans les bits de poids faible (LSB) des canaux RGB. Un script de résolution est inclus :
+  ```bash
+  python3 solve.py paysage.png
+  ```
+- **CTF 06 (`ctf06-stored-xss`) :** Architecture à trois conteneurs isolés sur un réseau interne (`xss-web`, `xss-bot`, `xss-collector`). Le livre d'or Flask désactive l'échappement HTML via le filtre Jinja2 `| safe`, permettant d'injecter un script qui exfiltre le cookie `flag` du navigateur Chromium automatisé (`xss-bot`) vers le serveur de collecte (`http://localhost:9000/log`).
 
 ---
 
 ## Contributeurs
 
-- **Malo** — [@AzouC](https://github.com/AzouC) (structure du dépôt, `ctf01-sqli-login`, `ctf03-git-secret`)
+- **Malo** — [@AzouC](https://github.com/AzouC) (structure du dépôt, `ctf01-sqli-login`, `ctf03-git-secret`, `ctf04-hidden-tree`, `ctf05-stegano-lsb`, `ctf06-stored-xss`)
 - **jojo** — [@german-fryingpan](https://github.com/german-fryingpan) (`ctf02`)
 
 ---
