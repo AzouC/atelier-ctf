@@ -1,0 +1,13 @@
+services:
+  hidden-file:
+    build: .
+    ports:
+      - "2222:22"
+    environment:
+      - FLAG=CIEL{find_et_grep_sont_vos_amis}
+    networks:
+      - reseau_ctf
+
+networks:
+  reseau_ctf:
+    driver: bridge
